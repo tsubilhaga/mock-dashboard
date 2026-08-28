@@ -4,6 +4,7 @@ const API_BASE = 'https://pokeapi.co/api/v2';
 
 export function usePokemonList() {
   const [pokemon, setPokemon] = useState([]);
+  const [types, setTypes] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -12,12 +13,28 @@ export function usePokemonList() {
       try {
         const res = await fetch(`${API_BASE}/pokemon?limit=150`);
         const data = await res.json();
-        const enriched = data.results.map((p, idx) => ({
-          ...p,
-          id: idx + 1,
-          image: `https://raw.githubusercontent.com/PokeAPI/sprites/master/pokemon/other/official-artwork/${idx + 1}.png`,
-        }));
+
+        const pokemonDetails = await Promise.all(
+          data.results.map(p => fetch(`${API_BASE}/pokemon/${p.name}`).then(r => r.json()))
+        );
+
+        const typeCounts = {};
+        const enriched = pokemonDetails.map(p => {
+          const image = p.sprites?.other?.['official-artwork']?.front_default || p.sprites?.front_default;
+          const primaryType = p.types[0]?.type?.name || 'unknown';
+
+          typeCounts[primaryType] = (typeCounts[primaryType] || 0) + 1;
+
+          return {
+            id: p.id,
+            name: p.name,
+            image,
+            type: primaryType,
+          };
+        });
+
         setPokemon(enriched);
+        setTypes(typeCounts);
         setError(null);
       } catch (err) {
         setError(err.message);
@@ -28,7 +45,7 @@ export function usePokemonList() {
     fetchPokemon();
   }, []);
 
-  return { pokemon, loading, error };
+  return { pokemon, types, loading, error };
 }
 
 export async function fetchPokemonEncounters(pokemonId) {

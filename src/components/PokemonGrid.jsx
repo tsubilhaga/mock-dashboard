@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { usePokemonList } from '../hooks/usePokemon';
+import TypeStats from './TypeStats';
 import PokemonDetail from './PokemonDetail';
 import styles from './PokemonGrid.module.css';
 
 export default function PokemonGrid() {
-  const { pokemon, loading, error } = usePokemonList();
+  const { pokemon, types, loading, error } = usePokemonList();
   const [selected, setSelected] = useState(null);
   const [search, setSearch] = useState('');
 
@@ -17,6 +18,7 @@ export default function PokemonGrid() {
 
   return (
     <div className={styles.container}>
+      {!loading && <TypeStats types={types} />}
       <input
         type="text"
         placeholder="Search pokémon..."
