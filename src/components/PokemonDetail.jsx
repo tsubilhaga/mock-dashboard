@@ -1,28 +1,38 @@
 import { useState, useEffect } from 'react';
 import { fetchPokemonEncounters } from '../hooks/usePokemon';
+import PokemonStats from './PokemonStats';
 import styles from './PokemonDetail.module.css';
+
+const API_BASE = 'https://pokeapi.co/api/v2';
 
 export default function PokemonDetail({ pokemon, onClose }) {
   const [locations, setLocations] = useState([]);
+  const [stats, setStats] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function fetchLocations() {
+    async function fetchData() {
       try {
-        const encounters = await fetchPokemonEncounters(pokemon.id);
+        const [encounters, pokemonData] = await Promise.all([
+          fetchPokemonEncounters(pokemon.id),
+          fetch(`${API_BASE}/pokemon/${pokemon.id}`).then(r => r.json()),
+        ]);
+
         const locationNames = encounters
           .map(enc => enc.location_area.name)
           .filter((name, idx, arr) => arr.indexOf(name) === idx)
           .sort();
+
         setLocations(locationNames);
+        setStats(pokemonData.stats || []);
       } catch (err) {
-        console.error('Failed to fetch locations:', err);
+        console.error('Failed to fetch data:', err);
       } finally {
         setLoading(false);
       }
     }
 
-    fetchLocations();
+    fetchData();
   }, [pokemon]);
 
   return (
@@ -35,20 +45,28 @@ export default function PokemonDetail({ pokemon, onClose }) {
         </div>
 
         {loading ? (
-          <p>Loading locations...</p>
-        ) : locations.length > 0 ? (
-          <>
-            <p className={styles.count}>Found in {locations.length} location(s)</p>
-            <div className={styles.list}>
-              {locations.map(locName => (
-                <span key={locName} className={styles.tag}>
-                  {locName}
-                </span>
-              ))}
-            </div>
-          </>
+          <p>Loading data...</p>
         ) : (
-          <p>No locations found for this Pokémon.</p>
+          <div className={styles.content2}>
+            <div className={styles.section}>
+              <h3>Locations</h3>
+              {locations.length > 0 ? (
+                <>
+                  <p className={styles.count}>Found in {locations.length} location(s)</p>
+                  <div className={styles.list}>
+                    {locations.map(locName => (
+                      <span key={locName} className={styles.tag}>
+                        {locName}
+                      </span>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <p>No locations found.</p>
+              )}
+            </div>
+            <PokemonStats stats={stats} />
+          </div>
         )}
       </div>
     </div>

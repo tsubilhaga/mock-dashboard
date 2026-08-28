@@ -1,0 +1,58 @@
+.container {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 2px solid #e0e0e0;
+}
+
+.container h3 {
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+  color: #333;
+}
+
+.statsList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.statRow {
+  display: grid;
+  grid-template-columns: 60px 1fr 40px;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.5rem;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+}
+
+.statRow.highest {
+  background-color: #fffacd;
+}
+
+.label {
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: #555;
+  text-align: right;
+}
+
+.barContainer {
+  background: #f0f0f0;
+  border-radius: 4px;
+  height: 20px;
+  overflow: hidden;
+}
+
+.bar {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.value {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #333;
+  text-align: center;
+}
