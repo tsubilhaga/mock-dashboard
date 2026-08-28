@@ -1,4 +1,4 @@
-import LocationList from './components/LocationList';
+import PokemonGrid from './components/PokemonGrid';
 import './App.css';
 
 export default function App() {
@@ -6,10 +6,10 @@ export default function App() {
     <div className="app">
       <header className="header">
         <h1>Pokémon Location Finder</h1>
-        <p>Explore where Pokémon spawn across different regions</p>
+        <p>Click a Pokémon to see where it spawns</p>
       </header>
       <main>
-        <LocationList />
+        <PokemonGrid />
       </main>
     </div>
   );
