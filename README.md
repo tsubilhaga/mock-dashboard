@@ -1,5 +1,5 @@
 # Pokémon Location Dashboard
-
+ 
 A React dashboard that visualizes Pokémon data from the PokéAPI, showing spawn locations, type distributions, and peak stats.
 
 ## Features
